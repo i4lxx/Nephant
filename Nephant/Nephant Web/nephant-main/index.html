@@ -1,0 +1,956 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Nephant</title>
+<meta name="claude:search" content="Página de presentación de Nephant, un prototipo escolar de filtro de agua con ESP32 que mide pH, sólidos disueltos, dureza y temperatura. Tiene el elefante del logo flotando sobre el agua mientras deja caer gotas, una vista explotada del filtro cuyas capas se separan al bajar, fotos con movimiento, una simulación de a dónde va el agua y un panel de monitoreo. Estilo azul marino y blanco azulado, como la web de un producto premium.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@500;600;700;800&family=Inter:wght@400;500;600;700&family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@400;600&display=swap">
+<style>
+:root{color-scheme:light;--marfil:#eaf1f8;--marfil2:#f6f9fd;--negro:#0a1f3d;--negro2:#12294d;--ink:#0a1f3d;--soft:#4f6480;--line:#cfdceb;--dsoft:#9fb4cf;--dline:rgba(234,241,248,.14);--agua:#3d7fc4;--ok:#3f9a6b;--warn:#c9962a;--bad:#c8503f;--grot:"Inter Tight","Helvetica Neue",Arial,sans-serif;--sans:"Inter",system-ui,sans-serif;--serif:"Instrument Serif",Georgia,serif;--mono:"JetBrains Mono",ui-monospace,monospace}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth;scroll-padding-top:72px}
+body{margin:0;background:var(--marfil);color:var(--ink);font:17px/1.6 var(--sans);overflow-x:clip;-webkit-font-smoothing:antialiased}
+h1,h2,h3{margin:0;line-height:1.02;text-wrap:balance}
+h2{font-family:var(--grot);font-weight:700;font-size:clamp(2.5rem,6vw,4.6rem);letter-spacing:-.045em}
+em{font-family:var(--serif);font-style:italic;font-weight:400;letter-spacing:-.01em}
+h3{font-family:var(--grot);font-weight:700;font-size:1.15rem;letter-spacing:-.01em;line-height:1.25}
+p{margin:0}a{color:inherit}
+.wrap{max-width:1240px;margin:0 auto;padding-inline:max(20px,env(safe-area-inset-left,0px))}
+section{padding-block:clamp(4.5rem,10vw,8rem);position:relative}
+.dark{background:var(--negro);color:var(--marfil)}
+.tag{font:500 .82rem var(--sans);color:var(--soft);display:flex;gap:.7rem;align-items:center}.dark .tag{color:var(--dsoft)}
+.tag b{font-weight:700;color:var(--ink)}.dark .tag b{color:var(--marfil)}
+.lede{font-size:clamp(1.05rem,1.5vw,1.2rem);color:var(--soft);max-width:38rem}.dark .lede{color:var(--dsoft)}
+.head{display:grid;gap:1.1rem;margin-bottom:clamp(2.5rem,5vw,4rem);max-width:54rem}
+.rv{opacity:0;transform:translateY(34px);transition:opacity 1s cubic-bezier(.2,.7,.2,1),transform 1s cubic-bezier(.2,.7,.2,1)}.rv.in{opacity:1;transform:none}
+a:focus-visible,button:focus-visible,input:focus-visible{outline:2px solid var(--agua);outline-offset:3px;border-radius:8px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}html{scroll-behavior:auto}.rv{opacity:1;transform:none}}
+</style>
+</head>
+<body>
+
+<style>
+.top{position:fixed;inset:0 0 auto;z-index:50;padding-top:env(safe-area-inset-top,0px);transition:background .4s,border-color .4s,color .4s;border-bottom:1px solid transparent;color:var(--marfil)}
+.top.solid{background:rgba(10,31,61,.78);backdrop-filter:blur(18px) saturate(1.3);-webkit-backdrop-filter:blur(18px) saturate(1.3);border-color:var(--dline)}
+.top .wrap{display:flex;align-items:center;gap:1.5rem;height:68px}
+.brand{display:flex;align-items:center;gap:.65rem;text-decoration:none;font:800 1.1rem var(--grot);letter-spacing:.14em;flex:none}
+.brand img{width:34px;height:34px;border-radius:50%;background:var(--marfil);padding:3px}
+.nav{display:flex;gap:.4rem;margin-left:auto;overflow-x:auto;scrollbar-width:none;font-size:.86rem}.nav::-webkit-scrollbar{display:none}
+.nav a{flex:none;text-decoration:none;white-space:nowrap;padding:.45rem .9rem;border-radius:999px;border:1px solid transparent;color:var(--dsoft);transition:all .25s}
+.nav a:hover,.nav a.on{color:var(--marfil);border-color:var(--dline)}
+.pill{display:inline-flex;align-items:center;gap:.6rem;min-height:48px;padding:.75rem 1.5rem;border-radius:999px;font:700 .82rem var(--grot);letter-spacing:.12em;text-transform:uppercase;text-decoration:none;border:0;cursor:pointer;transition:transform .25s,background .25s}
+.pill::after{content:"";width:22px;height:1px;background:currentColor;box-shadow:4px 0 0 0 transparent}
+.pill.light{background:var(--marfil);color:var(--negro)}.pill.light:hover{transform:translateY(-2px);background:#fff}
+.pill.line{color:var(--marfil);border:1px solid rgba(234,241,248,.4)}.pill.line:hover{background:rgba(234,241,248,.1)}
+.pill.solid{background:var(--negro);color:var(--marfil)}.pill.solid:hover{transform:translateY(-2px)}
+.top .pill{min-height:40px;padding:.5rem 1.1rem;font-size:.72rem;flex:none}.top .pill::after{display:none}
+@media (max-width:760px){.top .pill{display:none}.nav a{padding:.45rem .6rem}}
+</style>
+<header class="top" id="top">
+  <div class="wrap">
+    <a class="brand" href="#inicio"><img src="img/elefante.png" alt="">NEPHANT</a>
+    <nav class="nav" aria-label="Secciones">
+      <a href="#que-es">Qué es</a><a href="#dentro">Qué hay dentro</a><a href="#simulacion">Simulación</a><a href="#sensores">Sensores</a><a href="#soy-usuario">Soy usuario</a><a href="#componentes">Componentes</a><a href="#equipo">Equipo</a>
+    </nav>
+    <a class="pill light" href="#simulacion">Ver simulación</a>
+  </div>
+</header>
+
+<style>
+.hero{min-height:100svh;padding:0;position:relative;overflow:hidden;background:radial-gradient(70% 60% at 50% 38%,#1d4a85 0%,transparent 70%),radial-gradient(90% 50% at 50% 110%,#173a6b 0%,transparent 70%),var(--negro);display:grid;grid-template-rows:1fr auto}
+.giant{position:absolute;left:0;right:0;top:clamp(90px,15vh,150px);text-align:center;font:800 clamp(5rem,21.5vw,22rem)/.8 var(--grot);letter-spacing:-.06em;color:var(--marfil);opacity:.95;white-space:nowrap;will-change:transform;user-select:none}
+#gl{position:absolute;inset:0;width:100%;height:100%;display:block;z-index:2;pointer-events:none}
+.hero{--ew:min(32vw,calc(36svh*1.17),480px);--etop:calc(clamp(90px,15vh,150px) + 4.5vw)}
+.escene{position:absolute;left:50%;top:var(--etop);width:var(--ew);aspect-ratio:862/735;transform:translateX(-50%);z-index:1}
+.escene .par{position:absolute;inset:0;will-change:transform}
+.ele{position:absolute;inset:0;animation:flt 5.5s ease-in-out infinite}
+.ele img{width:100%;height:100%;display:block;filter:drop-shadow(0 30px 40px rgba(0,0,0,.45)) drop-shadow(0 0 40px rgba(90,170,255,.25))}
+.ele .shine{position:absolute;inset:0;-webkit-mask:url(img/elefante-hero.png) center/100% 100% no-repeat;mask:url(img/elefante-hero.png) center/100% 100% no-repeat;background:linear-gradient(105deg,transparent 35%,rgba(255,255,255,.55) 48%,transparent 60%) no-repeat;background-size:250% 100%;animation:shine 6s ease-in-out infinite;mix-blend-mode:soft-light}
+@keyframes shine{0%,40%{background-position:120% 0}75%,100%{background-position:-60% 0}}
+@keyframes flt{50%{transform:translateY(-10px)}}
+.refl{position:absolute;left:0;width:100%;top:calc(100% + var(--ew)*.24);transform:scaleY(-1);opacity:.28;filter:url(#ripple) blur(1px);-webkit-mask:linear-gradient(to top,#000,transparent 55%);mask:linear-gradient(to top,#000,transparent 55%)}
+.refl img{width:100%;display:block;animation:fltR 5.5s ease-in-out infinite}
+@keyframes fltR{50%{transform:translateY(-10px)}}
+.hero .wrap{position:relative;z-index:3;width:100%;align-self:end;padding-block:calc(var(--etop) + var(--ew)*1.02) clamp(2rem,5vw,3.5rem);display:grid;grid-template-columns:1.1fr 1fr;gap:2rem 4rem;align-items:end}
+.hero h1{font:700 clamp(2.2rem,4.4vw,3.8rem)/1 var(--grot);letter-spacing:-.045em;color:var(--marfil)}
+.hero .side{display:grid;gap:1.4rem}
+.cta{display:flex;gap:.7rem;flex-wrap:wrap}
+.stats{grid-column:1/-1;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border-top:1px solid var(--dline);padding-top:1.2rem;gap:1rem}
+.stat b{display:block;font:700 clamp(1.6rem,3vw,2.3rem)/1 var(--grot);letter-spacing:-.04em;color:var(--marfil)}
+.stat span{font-size:.82rem;color:var(--dsoft)}
+.meta{position:absolute;left:clamp(20px,4vw,40px);top:calc(clamp(90px,15vh,150px) + clamp(5rem,17vw,17.6rem));z-index:3;font-size:.8rem;color:var(--dsoft);line-height:1.5;padding:.9rem 1.1rem;border:1px solid var(--dline);border-radius:14px;backdrop-filter:blur(8px);background:rgba(10,31,61,.35)}
+.meta b{color:var(--marfil);font-weight:600}
+.h-in{opacity:0;transform:translateY(40px);animation:hin 1.3s cubic-bezier(.2,.7,.2,1) forwards}
+@keyframes hin{to{opacity:1;transform:none}}
+@media (max-width:860px){.hero{--ew:min(74vw,calc(40svh*1.155))}.hero .wrap{grid-template-columns:1fr}.stats{grid-template-columns:repeat(2,minmax(0,1fr))}.meta{display:none}}
+</style>
+<main id="inicio">
+<section class="hero dark">
+  <div class="giant" id="giant" aria-hidden="true">NEPHANT</div>
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true"><filter id="ripple"><feTurbulence type="fractalNoise" baseFrequency=".008 .09" numOctaves="2" seed="3"><animate attributeName="baseFrequency" dur="9s" values=".008 .09;.01 .11;.008 .09" repeatCount="indefinite"/></feTurbulence><feDisplacementMap in="SourceGraphic" scale="14"/></filter></svg>
+  <div class="escene" id="escene" aria-hidden="true"><div class="par" id="epar">
+    <div class="refl"><img src="img/elefante-hero.png" alt=""></div>
+    <div class="ele"><img src="img/elefante-hero.png" alt="" id="eleImg"><span class="shine"></span></div>
+  </div></div>
+  <canvas id="gl" aria-hidden="true"></canvas>
+  <div class="meta h-in" style="animation-delay:.7s"><b>Prototipo 2026</b><br>ESP32 · pH · TDS · dureza<br>UMB · UES Jiquipilco</div>
+  <div class="wrap">
+    <h1 class="h-in" style="animation-delay:.15s">Agua limpia que se puede medir.</h1>
+    <div class="side">
+      <p class="lede h-in" style="animation-delay:.3s">Nephant es un filtro de agua de bajo costo que limpia el agua, mide su pH, sus sólidos disueltos y su dureza, y decide a dónde mandarla: a tu casa, a tus plantas o de regreso al filtro.</p>
+      <div class="cta h-in" style="animation-delay:.45s"><a class="pill light" href="#simulacion">Ver la simulación</a><a class="pill line" href="#soy-usuario">Soy usuario</a></div>
+    </div>
+    <div class="stats h-in" style="animation-delay:.6s">
+      <div class="stat"><b>5</b><span>capas de filtrado</span></div>
+      <div class="stat"><b>4</b><span>lecturas por muestra</span></div>
+      <div class="stat"><b>2 s</b><span>entre cada lectura</span></div>
+      <div class="stat"><b>WiFi</b><span>app y página web</span></div>
+    </div>
+  </div>
+</section>
+
+<style>
+#que-es .big{font:700 clamp(2rem,4.8vw,4rem)/1.08 var(--grot);letter-spacing:-.045em;max-width:22ch}
+.big .w{opacity:.13;transition:opacity .35s}.big .w.lit{opacity:1}
+.big .w.it{font-family:var(--serif);font-style:italic;font-weight:400;letter-spacing:-.01em}
+.qa{display:grid;grid-template-columns:1fr 1fr;gap:clamp(2rem,6vw,6rem);margin-top:clamp(3rem,6vw,5rem)}
+.qa p{color:var(--soft)}.qa strong{color:var(--ink)}
+.note-w{padding:1.2rem 1.4rem;border-radius:18px;background:var(--marfil2);border:1px solid var(--line);color:var(--soft)}
+.pillars{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1px;background:var(--line);border:1px solid var(--line);border-radius:26px;overflow:hidden;margin-top:clamp(3rem,6vw,5rem)}
+.pil{background:var(--marfil);padding:clamp(1.6rem,3vw,2.4rem);display:grid;gap:.7rem;align-content:start;transition:background .4s}
+.pil:hover{background:var(--marfil2)}
+.pil .n{font:500 .8rem var(--mono);color:var(--soft)}
+.pil h3{font:400 italic 2.4rem/1 var(--serif)}
+.pil p{color:var(--soft);font-size:.97rem}
+@media (max-width:820px){.qa,.pillars{grid-template-columns:1fr}}
+</style>
+<section id="que-es">
+  <div class="wrap">
+    <p class="tag rv"><b>Qué es Nephant</b></p>
+    <p class="big" id="big" style="margin-top:1.4rem">El agua no dice a simple vista si es segura. Nephant la limpia y lo comprueba con datos.</p>
+    <div class="qa">
+      <p class="rv">Muchas familias toman agua de la llave, de pozo o de garrafón sin saber si es segura. A simple vista no se nota si el agua es ácida, si trae demasiadas sales disueltas o si es muy dura, y medirlo en un laboratorio es caro y tardado.</p>
+      <div style="display:grid;gap:1.2rem">
+        <p class="rv">Nephant une dos ideas: <strong>limpiar el agua y comprobarlo con datos</strong>. Un filtro de cinco capas hace la limpieza, y un ESP32 con sensores mide la calidad del agua antes y después de filtrarla.</p>
+        <p class="note-w rv"><strong>Importante:</strong> este prototipo no mide bacterias ni metales pesados, así que no garantiza que el agua sea potable. Es una herramienta de aprendizaje y monitoreo.</p>
+      </div>
+    </div>
+    <div class="pillars rv">
+      <div class="pil"><span class="n">01</span><h3>Filtra</h3><p>Grava, arena, carbón activado, resina y algodón quitan partículas, cloro, olor y dureza.</p></div>
+      <div class="pil"><span class="n">02</span><h3>Mide</h3><p>Sensores de pH, TDS y temperatura leen el agua cada 2 segundos y calculan la dureza.</p></div>
+      <div class="pil"><span class="n">03</span><h3>Decide</h3><p>Con las lecturas, Nephant indica si el agua va a la casa, al jardín o de regreso al filtro.</p></div>
+    </div>
+  </div>
+</section>
+
+<style>
+.photo{height:min(88svh,820px);padding:0;overflow:hidden;background:var(--negro);color:var(--marfil)}
+.photo img{position:absolute;left:0;top:-15%;width:100%;height:130%;object-fit:cover;will-change:transform}
+.photo::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(10,31,61,.55),transparent 35%,transparent 60%,rgba(10,31,61,.75))}
+.photo .wrap{position:relative;z-index:2;height:100%;display:grid;align-content:space-between;padding-block:clamp(2rem,5vw,4rem)}
+.photo .ph-big{font:700 clamp(3rem,10vw,9rem)/.86 var(--grot);letter-spacing:-.06em;will-change:transform}
+.photo .ph-big em{display:block;font-size:1.05em;letter-spacing:-.02em}
+.photo .cap{display:flex;justify-content:space-between;gap:1rem;flex-wrap:wrap;font-size:.85rem;color:var(--dsoft)}
+</style>
+<section class="photo" id="foto-agua" aria-label="Fotografía de agua con ondas">
+  <img src="img/agua.jpg" alt="Superficie de agua oscura con ondas concéntricas iluminadas" id="aguaImg">
+  <div class="wrap">
+    <p class="ph-big" id="phBig">Transparencia<em>en cada gota.</em></p>
+    <div class="cap"><span>Nephant · Edición prototipo</span><span>Imagen renderizada</span></div>
+  </div>
+</section>
+
+<style>
+#objetivo .obj{display:grid;grid-template-columns:1.1fr 1fr;gap:clamp(2rem,6vw,5rem);align-items:start}
+.gen{font:500 clamp(1.4rem,2.4vw,1.9rem)/1.3 var(--grot);letter-spacing:-.02em}
+.checks{list-style:none;padding:0;margin:0;display:grid;counter-reset:c}
+.checks li{display:grid;grid-template-columns:2.2rem 1fr;gap:1rem;padding:1.05rem 0;border-top:1px solid var(--line);color:var(--soft);counter-increment:c}
+.checks li:last-child{border-bottom:1px solid var(--line)}
+.checks li::before{content:counter(c,decimal-leading-zero);font:500 .8rem var(--mono);color:var(--ink);padding-top:.25rem}
+@media (max-width:860px){#objetivo .obj{grid-template-columns:1fr}}
+</style>
+<section id="objetivo">
+  <div class="wrap">
+    <div class="head"><p class="tag rv"><b>Nuestro objetivo</b></p><h2 class="rv">Un filtro que se <em>revisa</em> a sí mismo.</h2></div>
+    <div class="obj">
+      <div class="rv" style="display:grid;gap:1rem"><p class="tag"><b>Objetivo general</b></p><p class="gen">Diseñar y construir un prototipo de filtro de agua de bajo costo que, con un ESP32 y sensores de pH, TDS y dureza, mida la calidad del agua antes y después de filtrarla y muestre en una pantalla, en el celular y en esta página si es apta para consumo.</p></div>
+      <div class="rv"><p class="tag" style="margin-bottom:1rem"><b>Objetivos específicos</b></p><ul class="checks" id="checks"></ul></div>
+    </div>
+  </div>
+</section>
+
+<style>
+#dentro{background:linear-gradient(180deg,var(--marfil) 0%,#e2ecf7 50%,var(--marfil) 100%);padding-bottom:clamp(3rem,6vw,5rem)}
+.xhead{display:flex;justify-content:space-between;align-items:center;gap:1rem;font:600 .78rem var(--grot);letter-spacing:.18em;color:var(--soft);margin-bottom:clamp(2rem,4vw,3rem)}
+.xhead .brandx{display:flex;align-items:center;gap:.6rem;color:var(--ink);letter-spacing:.3em;font-weight:800}
+.xhead .brandx i{width:26px;height:26px;border-radius:7px;background:var(--negro);color:var(--marfil);display:grid;place-items:center;font:800 .8rem var(--grot);letter-spacing:0;font-style:normal}
+.xtitle{text-align:center;display:grid;gap:.7rem;justify-items:center}
+.xtitle h2{font-size:clamp(3rem,8vw,6.4rem);letter-spacing:-.055em}
+.xtitle p{font:500 clamp(1.05rem,1.8vw,1.35rem) var(--grot);letter-spacing:-.01em}
+.xstage{position:relative;height:680vh;margin-top:clamp(1rem,3vw,2rem)}
+.xsticky{position:sticky;top:68px;height:calc(100svh - 68px);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.6rem}
+.stack{position:relative;width:100%;--iw:300px}
+.xhint{font-size:.85rem;color:var(--soft);display:flex;align-items:center;gap:.5rem;transition:opacity .4s}
+.xhint::before{content:"";width:14px;height:22px;border:1.5px solid currentColor;border-radius:8px;opacity:.7}
+.row{position:absolute;top:0;left:0;right:0;display:grid;grid-template-columns:minmax(0,1fr) var(--iw) minmax(0,1fr);align-items:center;will-change:transform}
+.row img{width:var(--iw);height:auto;display:block;grid-column:2;grid-row:1;filter:drop-shadow(0 24px 22px rgba(20,50,90,.18))}
+.co{grid-row:1;display:flex;align-items:center;gap:.8rem;will-change:transform,opacity}
+.co.now .t b{color:var(--agua)}
+.co.now .ln{opacity:1;background:var(--agua)}.co.now .ln::after{background:var(--agua)}
+.co .t{display:grid;gap:.1rem;flex:none;max-width:15rem}
+.co .t small{font:500 .72rem var(--mono);color:var(--soft)}
+.co .t b{font:700 1.05rem/1.2 var(--grot);letter-spacing:-.02em}
+.co .t span{font-size:.86rem;color:var(--soft);line-height:1.35}
+.co .ln{flex:1;height:1px;background:var(--ink);opacity:.55;min-width:20px;position:relative}
+.co .ln::after{content:"";position:absolute;width:7px;height:7px;border-radius:50%;background:var(--ink);top:-3px}
+.co.l{grid-column:1;justify-content:flex-end;text-align:right}.co.l .ln::after{right:-3px}
+.co.r{grid-column:3}.co.r .ln{order:-1}.co.r .ln::after{left:-3px}
+.floor{position:absolute;left:50%;width:calc(var(--iw)*1.1);height:40px;transform:translateX(-50%);background:radial-gradient(closest-side,rgba(20,50,90,.28),transparent);bottom:-14px}
+.steps4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:1rem;margin-top:clamp(3rem,6vw,5rem)}
+.st{background:var(--marfil2);border:1px solid var(--line);border-radius:22px;padding:clamp(1.4rem,2.5vw,2rem);display:grid;gap:.6rem;align-content:start}
+.st .n{font:italic 400 3.2rem/.9 var(--serif)}
+.st p{color:var(--soft);font-size:.95rem}
+.types{display:flex;flex-wrap:wrap;gap:.5rem;justify-content:center;margin-top:1.5rem}
+.type{border:1px solid var(--line);border-radius:999px;padding:.4rem .95rem;font-size:.85rem;color:var(--soft);background:var(--marfil2)}.type b{color:var(--ink)}
+@media (max-width:900px){.steps4{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:700px){.co .t{flex:0 1 auto;max-width:none}.co .t span{display:none}.co.now .t span{display:block}.row{grid-template-columns:var(--iw) minmax(0,1fr);gap:.4rem}.row img{grid-column:1}.co.l,.co.r{grid-column:2;justify-content:flex-start;text-align:left}.co .ln{order:-1;flex:0 0 14px;min-width:14px}.co.l .ln::after{right:auto;left:-3px}.co .t b{font-size:.92rem}.co .t span{font-size:.76rem}.steps4{grid-template-columns:1fr}}
+</style>
+<section id="dentro">
+  <div class="wrap">
+    <div class="xhead"><span class="brandx"><i>N</i>NEPHANT</span><span>01 · VISTA EXPLOTADA</span></div>
+    <div class="xtitle"><h2 class="rv">Qué hay dentro.</h2><p class="rv">Cinco capas. Dos mediciones. Un ESP32.</p><p class="lede rv" style="text-align:center;font-family:var(--sans);font-weight:400">El agua baja por gravedad a través del filtro. Se mide al entrar y al salir, y el ESP32 compara los dos resultados. Baja para desarmarlo.</p></div>
+    <div class="xstage" id="xstage"><div class="xsticky" id="xsticky"><div class="stack" id="stack" role="img" aria-label="Vista explotada del filtro Nephant, de arriba hacia abajo: vaso de entrada, grava, arena fina, carbón activado, resina iónica, algodón, vaso de salida y base con ESP32"></div><p class="xhint" id="xhint">Sigue bajando para desarmarlo</p></div></div>
+    <div class="steps4" id="steps4"></div>
+    <div class="types rv"><span class="type"><b>Mecánica</b> · grava, arena, algodón</span><span class="type"><b>Adsorción</b> · carbón activado</span><span class="type"><b>Intercambio iónico</b> · resina</span></div>
+  </div>
+</section>
+
+<style>
+#simulacion .sim{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(0,1fr);gap:1.25rem;align-items:stretch}
+.stage{border-radius:26px;overflow:hidden;position:relative;border:1px solid var(--dline);box-shadow:0 40px 100px -40px rgba(0,0,0,.8)}
+.stage svg{display:block;width:100%;height:auto}
+.stage .note{position:absolute;left:14px;top:14px;font-size:.75rem;color:#0a1f3d;background:rgba(246,249,253,.85);backdrop-filter:blur(6px);padding:.25rem .7rem;border-radius:999px}
+.ctrl{background:var(--negro2);border:1px solid var(--dline);border-radius:26px;padding:1.5rem;display:grid;gap:1.1rem;align-content:start}
+.scen{display:grid;grid-template-columns:1fr 1fr;gap:.6rem}
+.scen button{display:grid;gap:.15rem;text-align:left;padding:.85rem .95rem;border-radius:16px;border:1px solid var(--dline);background:transparent;color:var(--marfil);font:inherit;cursor:pointer;min-height:66px;transition:border-color .25s,background .25s,transform .25s}
+.scen button:hover{transform:translateY(-2px);border-color:rgba(234,241,248,.35)}
+.scen button[aria-pressed="true"]{border-color:var(--marfil);background:rgba(234,241,248,.08)}
+.scen b{display:flex;align-items:center;gap:.45rem;font:700 1rem var(--grot)}
+.scen b::before{content:"";width:10px;height:10px;border-radius:50%;background:var(--c)}
+.scen span{font-size:.8rem;color:var(--dsoft)}
+.readout{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:2px;background:#1c2b12;border-radius:12px;overflow:hidden;border:3px solid #0b0b0b}
+.readout div{background:linear-gradient(180deg,#b6d68a,#97bd69);color:#1c3a10;padding:.55rem .3rem;display:grid;text-align:center}
+.readout small{font:400 .68rem var(--mono);opacity:.75}.readout b{font:600 1.05rem var(--mono);font-variant-numeric:tabular-nums;white-space:nowrap}
+.decision{border-radius:16px;padding:1rem 1.1rem;background:rgba(0,0,0,.25);display:grid;gap:.4rem}
+.dest{display:inline-flex;align-items:center;gap:.55rem;font:700 1.25rem/1.15 var(--grot);letter-spacing:-.02em}
+.dest i{width:11px;height:11px;border-radius:50%;background:#4f6480;flex:none}
+.dest i.ok{background:#4fd69c;box-shadow:0 0 12px #4fd69c}.dest i.warn{background:#f2bf4a;box-shadow:0 0 12px #f2bf4a}.dest i.bad{background:#ff6b5e;box-shadow:0 0 12px #ff6b5e}
+.decision p{color:var(--dsoft);font-size:.92rem}
+.sim-steps{list-style:none;margin:0;padding:0;display:grid;gap:.45rem;font-size:.88rem;color:#7389a6}
+.sim-steps li{display:flex;gap:.6rem;align-items:center;transition:color .3s}
+.sim-steps li::before{content:"";width:9px;height:9px;border-radius:50%;border:2px solid #4f6480;flex:none;transition:all .3s}
+.sim-steps li.active{color:var(--marfil);font-weight:600}.sim-steps li.active::before{border-color:var(--marfil);background:var(--marfil)}
+.sim-steps li.done{color:var(--dsoft)}.sim-steps li.done::before{border-color:#4fd69c;background:#4fd69c}
+.sim-note{font-size:.8rem;color:#7f94b0}
+#scene{--w:#4fb6e3}
+.p1{fill:none;stroke:#243f66;stroke-width:17;stroke-linecap:round;stroke-linejoin:round}
+.p2{fill:none;stroke:#a6b6ca;stroke-width:12;stroke-linecap:round;stroke-linejoin:round}
+.p3{fill:none;stroke:#eef4fa;stroke-width:3;stroke-linecap:round;stroke-linejoin:round;opacity:.75}
+.flow{fill:none;stroke:var(--w);stroke-width:7;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:12 12;opacity:0;transition:opacity .35s}
+.flow.on{opacity:1;animation:flow .7s linear infinite}
+@keyframes flow{to{stroke-dashoffset:-24}}
+.wtr{fill:var(--w);transition:fill .6s}
+#tankG{transition:transform 1.6s cubic-bezier(.4,0,.2,1)}
+.wave{animation:wave 3s linear infinite}
+@keyframes wave{to{transform:translateX(-60px)}}
+.drop{fill:var(--w);opacity:0}
+.on .drop{animation:fall var(--t,.9s) linear infinite}
+@keyframes fall{0%{transform:translateY(0);opacity:0}15%{opacity:1}100%{transform:translateY(var(--d,40px));opacity:0}}
+.stream{stroke:var(--w);stroke-width:5;stroke-linecap:round;stroke-dasharray:6 5;opacity:0}
+.on .stream{opacity:1;animation:flow .5s linear infinite}
+.leaf{fill:#9aa38f;transition:fill 1.2s}
+#garden.on .leaf{fill:url(#leafG)}
+.probe{fill:#a6b6ca;transition:fill .3s}
+#scene.measuring .probe{fill:#3fdc8f;animation:blink .5s ease-in-out infinite alternate}
+@keyframes blink{to{opacity:.35}}
+.slbl{font:700 15px var(--grot);fill:#0a1f3d}.ssub{font:600 12px var(--sans);fill:#5f5a50}
+.lcdt{font:600 13px var(--mono);fill:#1c3a10}
+#valveArrow{transition:transform .6s ease}
+.win{fill:#dfe3e2;transition:fill .8s}
+#house.on .win{fill:#ffe7a1}
+.lamp{opacity:0;transition:opacity .8s}#house.on .lamp{opacity:1}
+@media (max-width:980px){#simulacion .sim{grid-template-columns:1fr}}
+@media (max-width:420px){.scen{grid-template-columns:1fr}.readout b{font-size:.92rem}}
+</style>
+<section id="simulacion" class="dark">
+  <div class="wrap">
+    <div class="head"><p class="tag rv"><b>Simulación</b></p><h2 class="rv">Así decide Nephant a dónde va <em>cada gota.</em></h2><p class="lede rv">Elige el tipo de agua que llega. Nephant la recibe en su contenedor, la mide y la manda al lugar correcto: a la casa, al jardín o de regreso al filtro.</p></div>
+    <div class="sim rv">
+      <div class="stage">
+        <span class="note">Simulación con lecturas de ejemplo</span>
+        <svg id="scene" viewBox="0 0 1000 560" role="img" aria-label="Simulación: el agua llega de la toma al contenedor Nephant, se mide, y una válvula la manda al jardín, a la casa o a recirculación">
+          <defs>
+            <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#d6e5f4"/><stop offset=".7" stop-color="#eef4fa"/><stop offset="1" stop-color="#f4f8fc"/></linearGradient>
+            <linearGradient id="hill" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#c9daeb"/><stop offset="1" stop-color="#eaf1f8"/></linearGradient>
+            <linearGradient id="ground" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#a9b99a"/><stop offset="1" stop-color="#7d8f6c"/></linearGradient>
+            <linearGradient id="soil" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7d6248"/><stop offset="1" stop-color="#4e3b2a"/></linearGradient>
+            <linearGradient id="potG" x1="0" x2="1"><stop offset="0" stop-color="#9c5732"/><stop offset=".35" stop-color="#c7804f"/><stop offset="1" stop-color="#7f4426"/></linearGradient>
+            <linearGradient id="leafG" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#7cc48a"/><stop offset="1" stop-color="#2d7a48"/></linearGradient>
+            <linearGradient id="glass2" x1="0" x2="1"><stop offset="0" stop-color="#fff" stop-opacity=".75"/><stop offset=".15" stop-color="#fff" stop-opacity=".15"/><stop offset=".85" stop-color="#fff" stop-opacity=".1"/><stop offset=".95" stop-color="#fff" stop-opacity=".6"/><stop offset="1" stop-color="#fff" stop-opacity=".2"/></linearGradient>
+            <linearGradient id="steel" x1="0" x2="1"><stop offset="0" stop-color="#4a5d78"/><stop offset=".3" stop-color="#d3dde9"/><stop offset=".55" stop-color="#8796ab"/><stop offset="1" stop-color="#3a4a60"/></linearGradient>
+            <linearGradient id="wallG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fbfdff"/><stop offset="1" stop-color="#e6eef7"/></linearGradient>
+            <linearGradient id="roofG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#16355f"/><stop offset="1" stop-color="#0a1f3d"/></linearGradient>
+            <pattern id="tiles" width="22" height="12" patternUnits="userSpaceOnUse"><path d="M0 11 Q11 2 22 11" fill="none" stroke="#000" stroke-opacity=".5" stroke-width="1.6"/></pattern>
+            <pattern id="wood" width="60" height="10" patternUnits="userSpaceOnUse"><rect width="60" height="10" fill="#b58e66"/><path d="M0 9.5H60M30 0V10" stroke="#8f6a45" stroke-width="1"/></pattern>
+            <linearGradient id="wfade" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".35"/><stop offset=".2" stop-color="#fff" stop-opacity="0"/></linearGradient>
+            <clipPath id="cpTank"><rect x="342" y="182" width="136" height="196" rx="16"/></clipPath>
+            <clipPath id="cpSrc"><rect x="58" y="152" width="104" height="128" rx="12"/></clipPath>
+            <filter id="sh" x="-20%" y="-20%" width="140%" height="160%"><feDropShadow dx="0" dy="8" stdDeviation="8" flood-color="#0a1f3d" flood-opacity=".18"/></filter>
+          </defs>
+          <rect width="1000" height="560" fill="url(#sky)"/>
+          <circle cx="880" cy="60" r="70" fill="#fffdf5" opacity=".8"/>
+          <path d="M0 430 C160 380 260 420 400 400 S700 360 1000 410 V560 H0Z" fill="url(#hill)"/>
+          <path d="M0 505 C200 495 400 512 600 502 S900 498 1000 505 V560 H0Z" fill="url(#ground)"/>
+          <g filter="url(#sh)">
+            <path d="M74 288 L62 505 M146 288 L158 505" stroke="url(#steel)" stroke-width="8" stroke-linecap="round"/>
+            <path d="M66 400 H154" stroke="#5d7290" stroke-width="5" stroke-linecap="round"/>
+            <rect x="48" y="138" width="124" height="154" rx="18" fill="#fbfdff" stroke="#8796ab" stroke-width="3"/>
+            <g clip-path="url(#cpSrc)"><rect class="wtr" x="58" y="188" width="104" height="92" opacity=".85"/><g class="wave"><path class="wtr" d="M40 192 q15 -8 30 0 t30 0 t30 0 t30 0 t30 0 t30 0 v10 h-180z" opacity=".9"/></g></g>
+            <rect x="58" y="152" width="104" height="128" rx="12" fill="url(#glass2)" opacity=".7"/>
+            <rect x="80" y="128" width="60" height="14" rx="5" fill="#243f66"/>
+          </g>
+          <text class="slbl" x="110" y="112" text-anchor="middle">Toma de agua</text>
+          <g id="pipes"></g>
+          <path id="fIn" class="flow" d="M170 262 H330"/>
+          <path id="fOut" class="flow" d="M490 350 H545"/>
+          <path id="fGarden" class="flow" d="M560 332 V70 H975"/>
+          <path id="fHouse" class="flow" d="M578 350 H618 V285 H960"/>
+          <path class="flow fH" d="M690 285 V318"/><path class="flow fH" d="M780 285 V380"/><path class="flow fH" d="M905 285 V385"/>
+          <path id="fRec" class="flow" d="M560 368 V528 H250 V262"/>
+          <text class="ssub" x="405" y="550" text-anchor="middle">Recirculación: vuelve a filtrarse</text>
+          <text class="slbl" x="410" y="124" text-anchor="middle">Contenedor Nephant</text>
+          <g filter="url(#sh)">
+            <rect x="330" y="170" width="160" height="220" rx="24" fill="#fbfdff" stroke="#0a1f3d" stroke-width="3"/>
+            <g clip-path="url(#cpTank)"><g id="tankG" style="transform:translateY(172px)"><rect class="wtr" x="342" y="186" width="136" height="400" opacity=".82"/><g class="wave"><path class="wtr" d="M330 190 q15 -9 30 0 t30 0 t30 0 t30 0 t30 0 t30 0 t30 0 v10 h-210z"/></g><rect x="342" y="182" width="136" height="60" fill="url(#wfade)"/></g></g>
+            <g stroke="#243f66" stroke-width="4" stroke-linecap="round"><path d="M372 170 V328M410 170 V328M448 170 V328"/></g>
+            <circle class="probe" cx="372" cy="334" r="8"/><circle class="probe" cx="410" cy="334" r="8"/><circle class="probe" cx="448" cy="334" r="8"/>
+            <text class="ssub" x="372" y="364" text-anchor="middle">pH</text><text class="ssub" x="410" y="364" text-anchor="middle">TDS</text><text class="ssub" x="448" y="364" text-anchor="middle">°C</text>
+            <rect x="342" y="182" width="136" height="196" rx="16" fill="url(#glass2)" opacity=".6"/>
+            <rect x="316" y="144" width="188" height="34" rx="12" fill="#0a1f3d"/>
+            <text x="400" y="166" text-anchor="middle" style="font:800 13px var(--grot);letter-spacing:3px" fill="#eaf1f8">NEPHANT</text>
+            <circle id="stLed" cx="486" cy="161" r="6" fill="#4f6480"/>
+            <rect x="352" y="390" width="116" height="14" rx="5" fill="url(#steel)"/>
+            <rect x="316" y="412" width="188" height="70" rx="12" fill="#0a1f3d"/>
+            <rect x="326" y="421" width="168" height="52" rx="5" fill="#a9cf7c"/>
+            <text id="lcdA" class="lcdt" x="335" y="442">Esperando agua</text>
+            <text id="lcdB" class="lcdt" x="335" y="462"></text>
+          </g>
+          <circle cx="560" cy="350" r="24" fill="#0a1f3d"/><circle cx="560" cy="350" r="18" fill="none" stroke="#eaf1f8" stroke-width="1.5" opacity=".4"/>
+          <g transform="translate(560 350)"><g id="valveArrow"><path d="M-9 0 H9 M3 -6 L9 0 L3 6" stroke="#eaf1f8" stroke-width="3.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/></g></g>
+          <text class="ssub" x="592" y="400">Válvula</text>
+          <g id="garden">
+            <text class="slbl" x="668" y="48">Jardín · riego</text>
+            <path d="M650 190 Q815 180 980 190 V208 Q815 214 650 208Z" fill="url(#soil)"/>
+            <g><circle class="drop" cx="705" cy="80" r="4" style="--d:58px"/><circle class="drop" cx="780" cy="80" r="4" style="--d:58px;animation-delay:-.3s"/><circle class="drop" cx="855" cy="80" r="4" style="--d:58px;animation-delay:-.6s"/><circle class="drop" cx="930" cy="80" r="4" style="--d:58px;animation-delay:-.45s"/></g>
+            <g id="plants"></g>
+          </g>
+          <g id="house" filter="url(#sh)">
+            <path d="M626 266 L810 200 L994 266 Z" fill="url(#roofG)"/><path d="M626 266 L810 200 L994 266 Z" fill="url(#tiles)"/>
+            <rect x="900" y="208" width="24" height="40" fill="#16355f"/>
+            <rect x="645" y="262" width="330" height="240" fill="url(#wallG)" stroke="#c3d2e3" stroke-width="2"/>
+            <rect x="645" y="488" width="330" height="14" fill="url(#wood)"/>
+            <path d="M810 262 V488" stroke="#d6e2ef" stroke-width="3"/>
+            <text x="810" y="252" text-anchor="middle" style="font:800 14px var(--grot);letter-spacing:3px" fill="#eaf1f8">CASA</text>
+            <g class="lamp"><path d="M751 262 V276" stroke="#5f5a50" stroke-width="2"/><path d="M741 288 Q751 272 761 288Z" fill="#f2bf4a"/><ellipse cx="751" cy="340" rx="60" ry="70" fill="#ffe7a1" opacity=".28"/></g>
+            <rect class="win" x="728" y="296" width="44" height="46" rx="4" stroke="#9fb4cf" stroke-width="3"/><path d="M750 296 V342M728 319 H772" stroke="#9fb4cf" stroke-width="2"/>
+            <rect class="win" x="830" y="296" width="58" height="48" rx="4" stroke="#9fb4cf" stroke-width="3"/><path d="M859 296 V344" stroke="#9fb4cf" stroke-width="2"/>
+            <path d="M690 296 V312" stroke="#5d7290" stroke-width="4"/><path d="M670 312 Q690 302 710 312 V318 H670Z" fill="url(#steel)"/>
+            <g><circle class="drop" cx="676" cy="324" r="2.6" style="--d:124px;--t:.8s"/><circle class="drop" cx="684" cy="324" r="2.6" style="--d:124px;--t:.8s;animation-delay:-.25s"/><circle class="drop" cx="692" cy="324" r="2.6" style="--d:124px;--t:.8s;animation-delay:-.5s"/><circle class="drop" cx="700" cy="324" r="2.6" style="--d:124px;--t:.8s;animation-delay:-.15s"/><circle class="drop" cx="707" cy="324" r="2.6" style="--d:124px;--t:.8s;animation-delay:-.62s"/></g>
+            <path d="M656 458 H730 V466 Q693 474 656 466Z" fill="#e6eef7" stroke="#a6b6ca" stroke-width="2"/>
+            <text class="ssub" x="693" y="484" text-anchor="middle">Regadera</text>
+            <path d="M780 380 H764 V390" stroke="#5d7290" stroke-width="5" fill="none" stroke-linecap="round"/>
+            <line class="stream" x1="764" y1="394" x2="764" y2="424"/>
+            <path d="M738 422 H802 Q799 450 770 453 Q741 450 738 422Z" fill="#f5f9fd" stroke="#a6b6ca" stroke-width="2.5"/>
+            <path d="M764 453 h12 v35 h-12z" fill="#cdd9e6"/>
+            <text class="ssub" x="804" y="484" text-anchor="middle">Lavabo</text>
+            <path d="M905 385 H888 V396" stroke="#5d7290" stroke-width="5" fill="none" stroke-linecap="round"/>
+            <line class="stream" x1="888" y1="400" x2="888" y2="428"/>
+            <rect x="826" y="432" width="140" height="56" rx="3" fill="#16355f"/><rect x="826" y="428" width="140" height="8" rx="2" fill="#eaf1f8"/>
+            <path d="M858 428 h62 v12 q-31 8 -62 0z" fill="#d6e1ec" stroke="#a6b6ca" stroke-width="1.5"/>
+            <path d="M846 450 h40 v30 h-40zM906 450 h40 v30 h-40z" fill="none" stroke="#4f6480" stroke-width="2"/>
+            <text x="896" y="474" text-anchor="middle" style="font:700 12px var(--sans)" fill="#eaf1f8">Cocina</text>
+          </g>
+        </svg>
+      </div>
+      <aside class="ctrl" aria-label="Controles de la simulación">
+        <h3>¿Qué agua llega al contenedor?</h3>
+        <div class="scen" role="group" aria-label="Tipo de agua">
+          <button type="button" data-s="acida" style="--c:#e0893a" aria-pressed="false"><b>Ácida</b><span>pH 5.8 · va al jardín</span></button>
+          <button type="button" data-s="neutra" style="--c:#8fb3c7" aria-pressed="false"><b>Neutra</b><span>pH 7.2 · va a la casa</span></button>
+          <button type="button" data-s="alcalina" style="--c:#9b8fd0" aria-pressed="false"><b>Alcalina</b><span>pH 8.3 · va a la casa</span></button>
+          <button type="button" data-s="contaminada" style="--c:#a68a5b" aria-pressed="false"><b>Contaminada</b><span>TDS alto · recircula</span></button>
+        </div>
+        <div class="readout" aria-live="polite"><div><small>pH</small><b id="sPh">–</b></div><div><small>TDS</small><b id="sTds">–</b></div><div><small>Dureza</small><b id="sDur">–</b></div><div><small>°C</small><b id="sTemp">–</b></div></div>
+        <div class="decision"><span class="dest"><i id="dLed"></i><span id="dText">Elige un tipo de agua</span></span><p id="dWhy">La válvula se mueve según lo que midan los sensores.</p></div>
+        <ol class="sim-steps" id="simSteps"><li>Llega agua al contenedor</li><li>Nephant mide pH, TDS y temperatura</li><li>Decide a dónde mandarla</li><li>La distribuye</li></ol>
+        <p class="sim-note">Lecturas de ejemplo. En el prototipo real la válvula sería una electroválvula controlada por el ESP32.</p>
+      </aside>
+    </div>
+  </div>
+</section>
+
+<style>
+.sensors{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1.25rem}
+.sensor{background:var(--marfil2);border:1px solid var(--line);border-radius:26px;padding:clamp(1.5rem,3vw,2.2rem);display:grid;gap:.8rem;align-content:start;transition:transform .5s,box-shadow .5s}
+.sensor:hover{transform:translateY(-4px);box-shadow:0 30px 60px -30px rgba(20,50,90,.3)}
+.sensor .tg{font:500 .76rem var(--mono);color:var(--soft)}
+.sensor h3{font:400 italic 2.3rem/1 var(--serif)}
+.sensor p{color:var(--soft);font-size:.96rem}
+.scale{display:grid;gap:.4rem;margin-top:.3rem}
+.bar{position:relative;height:10px;border-radius:5px}
+.bar-ph{background:linear-gradient(90deg,#c8503f,#d9833a,#d9bf3a,#8fb35a,#4f9a6b,#4f8aa6,#5a6aa8,#6f5a9c)}
+.bar-ph .ok{position:absolute;top:-4px;bottom:-4px;left:calc(6.5/14*100%);width:calc(2/14*100%);border:2.5px solid var(--ink);border-radius:7px}
+.ticks{display:flex;justify-content:space-between;font:400 .72rem var(--mono);color:var(--soft)}
+.seg{display:grid;gap:3px;height:10px}.seg span{border-radius:3px}
+.seg-tds,.seg-tds+.seg-labels{grid-template-columns:600fr 400fr 300fr}
+.seg-dur,.seg-dur+.seg-labels{grid-template-columns:60fr 60fr 60fr 70fr}
+.seg-labels{display:grid;font:400 .72rem var(--mono);color:var(--soft)}
+.c1{background:#4f9a6b}.c2{background:#7d9ba6}.c3{background:#c9962a}.c4{background:#c8503f}
+.range{font:600 .85rem var(--mono);color:var(--ink)!important}
+.snote{font-size:.88rem;color:var(--soft);margin-top:2rem;max-width:50rem}
+@media (max-width:820px){.sensors{grid-template-columns:1fr}}
+</style>
+<section id="sensores">
+  <div class="wrap">
+    <div class="head"><p class="tag rv"><b>Sensores</b></p><h2 class="rv">Lo que <em>mide</em> Nephant.</h2><p class="lede rv">Cada 2 segundos el ESP32 lee los sensores, convierte el voltaje en valores reales y los muestra en la pantalla, en la app y en la sección Soy usuario. Elegimos los sensores más baratos que funcionan con el ESP32.</p></div>
+    <div class="sensors">
+      <article class="sensor rv"><span class="tg">pH · PH-4502C · GPIO 34</span><h3>Acidez del agua</h3><p>Un electrodo de vidrio genera un voltaje pequeño que cambia con el pH. La escala va de 0 a 14 y el 7 es neutro.</p><div class="scale"><div class="bar bar-ph"><span class="ok" aria-hidden="true"></span></div><div class="ticks"><span>0</span><span>ácida</span><span>7</span><span>básica</span><span>14</span></div></div><p class="range">Aceptable: 6.5 a 8.5</p></article>
+      <article class="sensor rv"><span class="tg">TDS · TDS Meter V1.0 · GPIO 35</span><h3>Sólidos disueltos</h3><p>Dos electrodos miden qué tan bien conduce electricidad el agua. Más sales disueltas significa más conducción.</p><div class="scale"><div class="seg seg-tds"><span class="c1"></span><span class="c3"></span><span class="c4"></span></div><div class="seg-labels"><span>0 · buena</span><span>600 · aceptable</span><span>1000+ mg/L</span></div></div><p class="range">Buena: menos de 600 mg/L · límite usual: 1000 mg/L</p></article>
+      <article class="sensor rv"><span class="tg">Dureza · calculada + tiras reactivas</span><h3>Calcio y magnesio</h3><p>No hay un sensor de dureza barato, así que la estimamos a partir del TDS y ajustamos el cálculo con tiras reactivas.</p><div class="scale"><div class="seg seg-dur"><span class="c1"></span><span class="c2"></span><span class="c3"></span><span class="c4"></span></div><div class="seg-labels"><span>blanda</span><span>moderada</span><span>dura</span><span>muy dura</span></div></div><p class="range">mg/L de CaCO₃: 0–60 · 61–120 · 121–180 · más de 180</p></article>
+      <article class="sensor rv"><span class="tg">DS18B20 · GPIO 4</span><h3>Temperatura</h3><p>Un chip digital dentro de una punta metálica sumergible mide la temperatura del agua en °C.</p><p>La usamos para corregir las lecturas de TDS y pH, porque la conducción del agua cambia con el calor.</p></article>
+    </div>
+    <p class="snote rv">Los valores aceptables son aproximados y vienen de las guías de la OMS y de la norma mexicana NOM-127-SSA1.</p>
+  </div>
+</section>
+
+<style>
+.login{display:flex;gap:.8rem;flex-wrap:wrap;align-items:end;background:var(--negro2);border:1px solid var(--dline);border-radius:22px;padding:1.4rem}
+.login label{display:grid;gap:.4rem;font-size:.86rem;color:var(--dsoft);font-weight:600}
+.login input{font:600 16px var(--mono);padding:.75rem 1rem;border:1px solid var(--dline);border-radius:12px;background:#071630;color:var(--marfil);width:15rem;max-width:100%;text-transform:uppercase}
+.login .hint{width:100%;font-size:.85rem;color:var(--dsoft)}
+.panel{margin-top:1.5rem;display:grid;gap:1.25rem}
+.phead{display:flex;flex-wrap:wrap;justify-content:space-between;gap:.75rem;align-items:center}
+.phead h3{font:400 italic 2.2rem/1 var(--serif)}
+.badge{font-size:.78rem;padding:.3rem .8rem;border-radius:999px;border:1px solid #f2bf4a;color:#f2bf4a}.badge.live{border-color:#4fd69c;color:#4fd69c}
+.verdict{display:flex;gap:1.2rem;align-items:center;padding:1.4rem 1.6rem;border-radius:22px;background:var(--negro2);border:1px solid var(--dline)}
+.vlight{width:50px;height:50px;border-radius:50%;flex:none;background:#4fd69c;box-shadow:0 0 0 8px rgba(79,214,156,.12),0 0 30px #4fd69c;transition:all .4s}
+.vlight.warn{background:#f2bf4a;box-shadow:0 0 0 8px rgba(242,191,74,.12),0 0 30px #f2bf4a}.vlight.bad{background:#ff6b5e;box-shadow:0 0 0 8px rgba(255,107,94,.12),0 0 30px #ff6b5e}
+.verdict b{font:700 2rem/1.05 var(--grot);letter-spacing:-.04em;display:block}.verdict span{color:var(--dsoft);font-size:.88rem}
+.readings{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:1rem}
+.reading{background:var(--negro2);border:1px solid var(--dline);border-radius:18px;padding:1.1rem 1.2rem;display:grid;gap:.15rem}
+.reading .k{font-size:.82rem;color:var(--dsoft);font-weight:600}
+.reading .v{font:700 2.2rem/1.05 var(--grot);letter-spacing:-.04em;font-variant-numeric:tabular-nums;white-space:nowrap}.reading .v small{font:500 .82rem var(--sans);color:var(--dsoft);margin-left:.2rem;letter-spacing:0}
+.reading .s{font-size:.85rem;color:var(--dsoft)}
+.duo{display:grid;grid-template-columns:1fr 1fr;gap:1rem}
+.card{background:var(--negro2);border:1px solid var(--dline);border-radius:18px;padding:1.2rem;display:grid;gap:.75rem;align-content:start}
+.tabs{display:flex;gap:.4rem;flex-wrap:wrap}
+.tabs button{font:600 .85rem var(--sans);cursor:pointer;border:1px solid var(--dline);background:transparent;color:var(--dsoft);padding:.35rem .9rem;border-radius:999px;min-height:38px}
+.tabs button[aria-pressed="true"]{background:var(--marfil);border-color:var(--marfil);color:var(--negro)}
+.chart{width:100%;height:180px;display:block}
+.chart-range{font:400 .75rem var(--mono);color:var(--dsoft)}
+.tscroll{overflow-x:auto;border:1px solid var(--dline);border-radius:18px;background:var(--negro2)}
+table{border-collapse:collapse;width:100%;min-width:24rem;font-size:.92rem}
+caption{text-align:left;padding:1.1rem 1.1rem .5rem;font-weight:700}
+th,td{text-align:left;padding:.7rem 1.1rem;border-top:1px solid var(--dline)}th{color:var(--dsoft);font-weight:600}
+td code{font-family:var(--mono);white-space:nowrap}
+.td-up{color:#ff6b5e}.td-down{color:#4fd69c}
+@media (max-width:860px){.readings{grid-template-columns:repeat(2,minmax(0,1fr))}.duo{grid-template-columns:1fr}}
+</style>
+<section id="soy-usuario" class="dark">
+  <div class="wrap">
+    <div class="head"><p class="tag rv"><b>Soy usuario</b></p><h2 class="rv">Revisa cómo va <em>tu</em> filtro.</h2><p class="lede rv">Escribe el código de tu filtro Nephant y mira sus lecturas, su historial y el resultado del agua.</p></div>
+    <form class="login rv" id="loginForm">
+      <label>Código de tu filtro<input id="code" autocomplete="off" placeholder="NEP-001" value="NEP-001" maxlength="12"></label>
+      <button class="pill light" type="submit">Ver mi filtro</button>
+      <p class="hint">Las lecturas llegan del ESP32 a través de ThingSpeak y se actualizan cada 20 segundos. Mientras el filtro no esté conectado, se muestran datos de demostración.</p>
+    </form>
+    <div class="panel" id="panel" hidden>
+      <div class="phead"><h3 id="panelTitle">Filtro NEP-001</h3><span class="badge" id="mode">Modo demostración</span></div>
+      <div class="verdict" aria-live="polite"><span class="vlight" id="light"></span><div><b id="verdictText">Agua apta</b><span id="updated">Esperando lectura…</span></div></div>
+      <div class="readings">
+        <div class="reading"><span class="k">pH</span><span class="v" id="r-ph">–</span><span class="s" id="s-ph"></span></div>
+        <div class="reading"><span class="k">TDS</span><span class="v" id="r-tds">–</span><span class="s" id="s-tds"></span></div>
+        <div class="reading"><span class="k">Dureza</span><span class="v" id="r-dur">–</span><span class="s" id="s-dur"></span></div>
+        <div class="reading"><span class="k">Temperatura</span><span class="v" id="r-temp">–</span><span class="s" id="s-temp"></span></div>
+      </div>
+      <div class="duo">
+        <div class="card">
+          <div class="phead"><h3 style="font-size:1.7rem">Historial</h3>
+            <div class="tabs" role="group" aria-label="Elegir lectura"><button type="button" data-k="ph" aria-pressed="true">pH</button><button type="button" data-k="tds" aria-pressed="false">TDS</button><button type="button" data-k="dur" aria-pressed="false">Dureza</button><button type="button" data-k="temp" aria-pressed="false">Temp.</button></div>
+          </div>
+          <svg class="chart" id="chart" role="img" aria-label="Gráfica de las últimas lecturas"></svg>
+          <span class="chart-range" id="range"></span>
+        </div>
+        <div class="tscroll"><table><caption>Últimas lecturas</caption><thead><tr><th>Hora</th><th>pH</th><th>TDS (ppm)</th><th>Dureza (mg/L)</th><th>°C</th></tr></thead><tbody id="cmp"></tbody></table></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+.comp{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.3fr);gap:clamp(2rem,5vw,5rem);align-items:start}
+.prod{position:sticky;top:90px;border-radius:28px;overflow:hidden;background:radial-gradient(80% 60% at 50% 40%,#f6f9fd,#d3e1f0);aspect-ratio:4/5;display:grid;place-items:center}
+.prod img{height:84%;width:auto;max-width:80%;object-fit:contain;will-change:transform;filter:drop-shadow(0 40px 30px rgba(20,50,90,.25))}
+.prod .cap{position:absolute;left:18px;bottom:16px;right:18px;display:flex;justify-content:space-between;font-size:.78rem;color:var(--soft)}
+.parts{display:grid;grid-template-columns:1fr 1fr;gap:2rem}
+.parts h3{font:400 italic 2.3rem/1 var(--serif);margin-bottom:.6rem}
+.list{list-style:none;padding:0;margin:0;display:grid}
+.list li{display:grid;gap:.2rem;padding:.95rem 0;border-top:1px solid var(--line);transition:padding .3s}
+.list li:hover{padding-left:.4rem}
+.list b{font:700 1rem var(--grot);letter-spacing:-.01em}.list span{color:var(--soft);font-size:.92rem}
+.conn{margin-top:3rem;overflow-x:auto;border:1px solid var(--line);border-radius:18px;background:var(--marfil2)}
+.conn th,.conn td{border-top-color:var(--line)}.conn th{color:var(--soft)}
+@media (max-width:1000px){.parts{grid-template-columns:1fr}}
+@media (max-width:760px){.comp{grid-template-columns:1fr}.prod{position:relative;top:0;aspect-ratio:1/1}}
+</style>
+<section id="componentes">
+  <div class="wrap">
+    <div class="head"><p class="tag rv"><b>Componentes</b></p><h2 class="rv">Con qué está <em>hecho.</em></h2></div>
+    <div class="comp">
+      <figure class="prod rv" style="margin:0"><img src="img/filtro.webp" alt="Filtro Nephant armado: vaso de entrada, capas de grava, arena, carbón, resina y algodón, vaso de salida y base negra con pantalla" id="prodImg"><figcaption class="cap"><span>Nephant · ensamblado</span><span>Render</span></figcaption></figure>
+      <div>
+        <div class="parts">
+          <div class="rv"><h3>Electrónica</h3><ul class="list" id="elec"></ul></div>
+          <div class="rv"><h3>Filtro</h3><ul class="list" id="filt"></ul></div>
+        </div>
+      </div>
+    </div>
+    <div class="conn rv">
+      <table>
+        <caption>Conexiones al ESP32</caption>
+        <thead><tr><th>Componente</th><th>Señal</th><th>Pin del ESP32</th></tr></thead>
+        <tbody>
+          <tr><td>Sensor de pH</td><td>Analógica</td><td><code>GPIO 34</code> con divisor 10 kΩ / 20 kΩ</td></tr>
+          <tr><td>Sensor TDS</td><td>Analógica</td><td><code>GPIO 35</code></td></tr>
+          <tr><td>DS18B20</td><td>Digital 1-Wire</td><td><code>GPIO 4</code> + 4.7 kΩ a 3.3 V</td></tr>
+          <tr><td>Pantalla LCD</td><td>I2C (SDA / SCL)</td><td><code>GPIO 21</code> / <code>GPIO 22</code></td></tr>
+          <tr><td>LED verde · amarillo · rojo</td><td>Salida digital</td><td><code>GPIO 25</code> · <code>GPIO 26</code> · <code>GPIO 27</code></td></tr>
+          <tr><td>ThingSpeak y página</td><td>WiFi</td><td>Campos 1 a 5, cada 20 s</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<style>
+.team{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:1rem}
+.member{border-radius:22px;padding:1.6rem 1.2rem;display:grid;justify-items:center;gap:.9rem;text-align:center;background:var(--negro2);border:1px solid var(--dline);transition:transform .4s,border-color .4s}
+.member:hover{transform:translateY(-6px);border-color:rgba(234,241,248,.35)}
+.avatar{width:82px;height:82px;border-radius:50%;display:grid;place-items:center;font:400 italic 2rem var(--serif);color:var(--negro);background:radial-gradient(circle at 32% 28%,#ffffff,#d9e6f5 50%,#8fb0d6)}
+.member b{font:600 1rem/1.3 var(--grot)}
+.school{display:flex;flex-wrap:wrap;gap:.5rem 2.5rem;margin-top:2rem;font-size:.92rem;color:var(--dsoft)}.school b{color:var(--marfil)}
+@media (max-width:900px){.team{grid-template-columns:repeat(2,minmax(0,1fr))}}
+</style>
+<section id="equipo" class="dark">
+  <div class="wrap">
+    <div class="head"><p class="tag rv"><b>Equipo</b></p><h2 class="rv">Quiénes hacemos <em>Nephant.</em></h2><p class="lede rv">Somos un equipo sin roles fijos: todos hacemos todo, desde la investigación hasta armar el filtro y programar el ESP32.</p></div>
+    <div class="team" id="team"></div>
+    <div class="school rv"><span><b>Escuela:</b> Universidad Mexiquense del Bicentenario, UES Jiquipilco</span><span><b>Grupo:</b> 10ISC111</span><span><b>Profesora:</b> Mayra Reyes Aguilar</span></div>
+  </div>
+</section>
+</main>
+
+<style>
+footer{background:#071630;color:var(--marfil);border-top:1px solid var(--dline);overflow:hidden}
+footer .wrap{padding-block:clamp(3rem,6vw,5rem) 2rem;display:grid;grid-template-columns:1.2fr 1fr;gap:2.5rem;align-items:start}
+footer p,footer li{font-size:.92rem;color:var(--dsoft)}
+footer h3{margin-bottom:.6rem}
+footer ul{margin:0;padding-left:1.1rem;display:grid;gap:.4rem}
+.fb{display:flex;gap:.9rem;align-items:center}.fb img{width:46px;height:46px;border-radius:50%;background:var(--marfil);padding:3px}
+.fword{font:800 clamp(4rem,21vw,20rem)/.8 var(--grot);letter-spacing:-.06em;color:#102a50;text-align:center;margin-bottom:-.1em;user-select:none}
+@media (max-width:760px){footer .wrap{grid-template-columns:1fr}}
+</style>
+<footer>
+  <div class="wrap">
+    <div style="display:grid;gap:1.2rem"><p style="font:400 italic clamp(2rem,4vw,3rem)/1.05 var(--serif);color:var(--marfil)">Transparencia en cada gota.</p><div class="fb"><img src="img/elefante.png" alt=""><p>Nephant · Prototipo escolar de filtro de agua con ESP32 · UMB UES Jiquipilco · 2026</p></div></div>
+    <div><h3>Lo que sigue</h3><ul><li>Agregar una lámpara UV para eliminar bacterias.</li><li>Conectar la sección Soy usuario con el ESP32 en vivo.</li><li>Agregar una electroválvula para separar el agua de la casa y la del jardín.</li></ul></div>
+  </div>
+  <p class="fword" aria-hidden="true">NEPHANT</p>
+</footer>
+
+<script>
+{
+  const $ = id => document.getElementById(id);
+  const RM = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
+
+  /* ---------- contenido ---------- */
+  $('checks').innerHTML = ['Investigar qué valores de pH, TDS y dureza se consideran aceptables.', 'Comparar los tipos de filtración y elegir las capas del filtro.', 'Conectar y calibrar los sensores con el ESP32.', 'Enviar las lecturas por WiFi a la app y a la página para monitorearlas.', 'Modelar el prototipo en SketchUp y armarlo físicamente.', 'Comparar las mediciones del agua antes y después del filtro.'].map(t => '<li>' + t + '</li>').join('');
+  const li = ([b, s]) => '<li><b>' + b + '</b><span>' + s + '</span></li>';
+  $('elec').innerHTML = [
+    ['ESP32 DevKit V1 (30 pines)', 'Lee los sensores, hace los cálculos, controla la pantalla y los LED y manda los datos por WiFi.'],
+    ['Sensor de pH PH-4502C con electrodo E-201', 'El más económico que sirve. Su salida llega a 5 V, así que pasa por un divisor de voltaje antes de entrar al ESP32.'],
+    ['Sensor TDS genérico (TDS Meter V1.0)', 'Sonda de dos electrodos; funciona a 3.3 V y se conecta directo al ESP32.'],
+    ['Sensor DS18B20 sumergible', 'Temperatura del agua en forma digital.'],
+    ['Pantalla LCD 16x2 con I2C', 'Muestra pH, TDS, dureza y si el agua es apta. Se alimenta del pin VIN (5 V).'],
+    ['LED verde, amarillo y rojo', 'Indican de un vistazo si el agua es buena, regular o mala.'],
+    ['Resistencias, protoboard y cables', '220 Ω para los LED, 4.7 kΩ para el DS18B20 y 10 kΩ + 20 kΩ para el divisor del pH.']
+  ].map(li).join('');
+  $('filt').innerHTML = [
+    ['Botella o recipiente de 2 a 3 L', 'Cuerpo del filtro, en posición vertical.'],
+    ['Grava y arena fina', 'Detienen partículas grandes, pequeñas y turbidez.'],
+    ['Carbón activado', 'Quita cloro, olores y sabores.'],
+    ['Resina de intercambio iónico', 'Baja la dureza (calcio y magnesio).'],
+    ['Algodón o malla', 'Capa final que detiene partículas finas.'],
+    ['Dos vasos de medición', 'Uno para el agua antes de filtrar y otro para el agua filtrada.'],
+    ['Tiras reactivas de dureza', 'Sirven para ajustar la dureza que se calcula a partir del TDS.']
+  ].map(li).join('');
+  $('team').innerHTML = [['LB', 'Luna Bastida Sánchez'], ['AB', 'Ana Lucero Bernal Ángeles'], ['BR', 'Bryan Uriel Rufino Montes de Oca'], ['LL', 'Luis Alejandro León Aguilar']]
+    .map(([i, n], k) => '<div class="member rv" style="transition-delay:' + k * .08 + 's"><div class="avatar">' + i + '</div><b>' + n + '</b></div>').join('');
+  $('steps4').innerHTML = [
+    ['Medir el agua sin filtrar', 'Se vierte el agua en el vaso de entrada y se toman lecturas de pH, TDS, temperatura y dureza estimada.'],
+    ['Filtrar por gravedad', 'El agua atraviesa grava, arena, carbón activado, resina y algodón. Cada capa atrapa algo distinto.'],
+    ['Medir el agua filtrada', 'El agua cae en el vaso de salida y se vuelven a tomar las lecturas con los mismos sensores.'],
+    ['Dar el resultado', 'El ESP32 compara ambas mediciones, las muestra en la pantalla, las manda por WiFi a la app y a esta página, y enciende un LED: verde si el agua es apta, amarillo si es regular y rojo si no es apta.']
+  ].map(([h, p], i) => '<div class="st rv" style="transition-delay:' + i * .08 + 's"><span class="n">' + (i + 1) + '</span><h3>' + h + '</h3><p>' + p + '</p></div>').join('');
+
+  /* ---------- vista explotada ---------- */
+  const PARTS = [
+    ['Vaso de entrada', 'Medición 1: pH, TDS, temperatura y dureza del agua sin filtrar.'],
+    ['Grava', 'Detiene las partículas grandes.'],
+    ['Arena fina', 'Atrapa lo pequeño y baja la turbidez.'],
+    ['Carbón activado', 'Adsorbe cloro, olor y sabor.'],
+    ['Resina iónica', 'Intercambia calcio y magnesio: baja la dureza.'],
+    ['Algodón', 'Capa final para partículas finas.'],
+    ['Vaso de salida', 'Medición 2 con los mismos sensores.'],
+    ['Base con ESP32', 'LCD 16x2, LED y WiFi. Compara y decide.']
+  ];
+  const stack = $('stack');
+  stack.innerHTML = PARTS.map(([b, s], i) => {
+    const side = i % 2 ? 'r' : 'l';
+    return '<div class="row" style="z-index:' + (20 - i) + '"><img src="img/capa-' + i + '.webp" alt="" ' + (i > 1 ? 'loading="lazy"' : '') + '>' +
+      '<div class="co ' + side + '"><span class="t"><small>' + String(i + 1).padStart(2, '0') + '</small><b>' + b + '</b><span>' + s + '</span></span><i class="ln"></i></div></div>';
+  }).join('') + '<i class="floor"></i>';
+  const rows = [...stack.querySelectorAll('.row')], cos = [...stack.querySelectorAll('.co')];
+  const xstage = $('xstage'), xsticky = $('xsticky'), xhint = $('xhint');
+  function explode(p) {
+    const mob = innerWidth <= 700;
+    const H = xsticky.clientHeight - 70, W = stack.clientWidth;
+    const k = .38, A = .162;
+    const iwE = Math.min(H / (7 * k + .684), mob ? W * .5 : 440);
+    const iw = iwE * (1.12 - .12 * clamp(p * 1.2, 0, 1));
+    // una pieza a la vez: el paso j separa la pieza j del resto y muestra su etiqueta
+    const step = p * 8;
+    const sm = t => t * t * (3 - 2 * t);
+    let y = 0, total = 0;
+    rows.forEach((r, i) => {
+      r.style.transform = 'translateY(' + y.toFixed(1) + 'px)';
+      const s = sm(clamp(step - i, 0, 1));
+      y += (A + (k - A) * s) * iw;
+      if (i === 6) total = y;
+    });
+    stack.style.setProperty('--iw', iw.toFixed(1) + 'px');
+    stack.style.height = (total + iw * .684).toFixed(1) + 'px';
+    cos.forEach((c, i) => {
+      const s = clamp((step - i) * 1.6, 0, 1);
+      c.style.opacity = s.toFixed(2);
+      c.style.transform = 'translateX(' + ((1 - s) * (i % 2 ? 24 : -24)).toFixed(1) + 'px)';
+      c.classList.toggle('now', step >= i && step < i + 1);
+    });
+    xhint.style.opacity = p > .02 ? 0 : 1;
+  }
+
+  /* ---------- texto que se ilumina ---------- */
+  const big = $('big');
+  big.innerHTML = big.textContent.split(' ').map(w => '<span class="w' + (['limpia', 'datos.'].includes(w) ? ' it' : '') + '">' + w + '</span>').join(' ');
+  const words = [...big.querySelectorAll('.w')];
+
+  /* ---------- aparecer ---------- */
+  const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } }), { threshold: .12, rootMargin: '0px 0px -8% 0px' });
+  document.querySelectorAll('.rv').forEach(el => io.observe(el));
+
+  /* ---------- scroll ---------- */
+  const top = $('top'), giant = $('giant'), phBig = $('phBig'), agua = $('aguaImg'), fAgua = $('foto-agua'), prod = $('prodImg');
+  let ticking = false, heroOff = 0;
+  const ease = t => t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+  function onScroll() {
+    ticking = false;
+    const y = scrollY, vh = innerHeight;
+    top.classList.toggle('solid', y > 40);
+    heroOff = clamp(y / vh, 0, 1);
+    if (!RM) {
+      giant.style.transform = 'translateY(' + (y * .35).toFixed(1) + 'px)';
+      $('epar').style.transform = 'translateY(' + (y * .18).toFixed(1) + 'px)';
+      const fr = fAgua.getBoundingClientRect();
+      const fp = clamp((vh - fr.top) / (vh + fr.height), 0, 1);
+      agua.style.transform = 'translateY(' + ((fp - .5) * 18).toFixed(2) + '%) scale(' + (1.12 - fp * .1).toFixed(3) + ')';
+      phBig.style.transform = 'translateY(' + ((.5 - fp) * 120).toFixed(1) + 'px)';
+      const pr = prod.parentElement.getBoundingClientRect();
+      const pp = clamp((vh - pr.top) / (vh + pr.height), 0, 1);
+      prod.style.transform = 'translateY(' + ((.5 - pp) * 50).toFixed(1) + 'px) rotate(' + ((pp - .5) * -4).toFixed(2) + 'deg)';
+    }
+    const br = big.getBoundingClientRect();
+    const t = clamp((vh * .85 - br.top) / (br.height + vh * .45), 0, 1);
+    const n = Math.round(t * words.length);
+    words.forEach((w, i) => w.classList.toggle('lit', i < n));
+    // explosión
+    const xr = xstage.getBoundingClientRect();
+    const raw = clamp((68 - xr.top) / Math.max(1, xr.height - xsticky.clientHeight), 0, 1);
+    explode(RM ? 1 : clamp((raw - .05) / .87, 0, 1));
+    let cur = '';
+    document.querySelectorAll('main section[id]').forEach(sec => { if (sec.getBoundingClientRect().top < vh * .4) cur = sec.id; });
+    document.querySelectorAll('.nav a').forEach(a => a.classList.toggle('on', a.getAttribute('href') === '#' + cur));
+  }
+  addEventListener('scroll', () => { if (!ticking) { ticking = true; requestAnimationFrame(onScroll); } }, { passive: true });
+  addEventListener('resize', onScroll);
+  onScroll();
+
+  /* ---------- gota 3D (WebGL) ---------- */
+  const cv = $('gl');
+  const gl = cv.getContext('webgl', { antialias: false, premultipliedAlpha: false, alpha: true });
+  if (gl) {
+    const vs = 'attribute vec2 p;void main(){gl_Position=vec4(p,0.,1.);}';
+    const fs = `precision highp float;
+uniform vec2 R;uniform float T;uniform vec2 P;uniform float F;uniform float K;
+float hsh(float n){return fract(sin(n*91.3)*4375.5);}
+vec4 drop(vec2 p,vec2 c,float r,float st){vec2 q=(p-c)/r;q.y/=st;float top=max(q.y,0.);float w=1.-pow(top/1.7,1.1);vec2 qq=vec2(q.x/max(w,.03),q.y>0.?q.y/1.7:q.y);float d2=dot(qq,qq);
+ if(d2>1.||q.y>1.7)return vec4(0.);float z=sqrt(1.-d2);vec3 n=normalize(vec3(qq,z));float fr=pow(1.-z,2.);
+ float sp=pow(max(dot(n,normalize(vec3(-.4,.6,.7))),0.),40.);vec3 c3=mix(vec3(.35,.65,1.),vec3(.85,.95,1.),fr)+sp;return vec4(c3,smoothstep(1.,.85,d2)*(.65+fr*.35));}
+void main(){
+vec2 p=gl_FragCoord.xy;float t=T;vec3 col=vec3(0.);float a=0.;
+float per=2.6;float u=fract(t/per);float cyc=floor(t/per);
+float rd=K*.028;
+vec2 tip=P;
+// superficie del agua
+float dy=(p.y-F)/(K*.012);float dx=(p.x-(P.x-K*.32))/(K*.78);
+float band=exp(-dy*dy)*smoothstep(1.,.2,abs(dx));
+float pool=smoothstep(1.,.0,length(vec2(dx,(p.y-F)/(K*.09))))*.18;
+col=vec3(.55,.8,1.);a=band*.35+pool;
+// ondas (impacto actual y anterior)
+for(int k=0;k<2;k++){float age=(u-.55)*per+float(k)*per;if(age<0.||age>per*1.9)continue;
+ vec2 c=vec2(P.x,F);float e=length((p-c)*vec2(1.,4.2));
+ for(int j=0;j<3;j++){float rr=age*K*.16-float(j)*K*.035;if(rr<=0.)continue;float ring=exp(-pow((e-rr)/(K*.006),2.));float fade=(1.-age/(per*1.9))*(1.-float(j)*.28);a=max(a,ring*.75*fade);}
+ // salpicadura
+ if(k==0&&age<.45){for(int m=0;m<5;m++){float an=(float(m)-2.)*.42+.2*(hsh(cyc*7.+float(m))-.5);vec2 v=vec2(sin(an),cos(an))*K*(.5+.25*hsh(float(m)+cyc));vec2 sp=c+v*age-vec2(0.,K*2.2*age*age);vec4 d=drop(p,sp,rd*.28,1.);if(d.a>0.){col=mix(col,d.rgb,d.a);a=max(a,d.a);}}}
+}
+// gota que cuelga y cae
+vec2 c;float r;float st=1.;
+if(u<.42){float g=u/.42;r=rd*(.35+.65*g);c=tip-vec2(0.,r*(.2+.9*g));}
+else if(u<.55){float g=(u-.42)/.13;r=rd;float y0=tip.y-r*1.1;c=vec2(tip.x,mix(y0,F,g*g));st=1.+g*.5;}
+else{r=0.;c=vec2(-1e4);}
+if(r>0.){vec4 d=drop(p,c,r,st);if(d.a>0.){col=mix(col*(a>0.?1.:0.),d.rgb,d.a);a=max(a,d.a);}}
+gl_FragColor=vec4(col,clamp(a,0.,1.));}`;
+    const mk = (t, s) => { const o = gl.createShader(t); gl.shaderSource(o, s); gl.compileShader(o); return o; };
+    const pr = gl.createProgram();
+    gl.attachShader(pr, mk(gl.VERTEX_SHADER, vs)); gl.attachShader(pr, mk(gl.FRAGMENT_SHADER, fs)); gl.linkProgram(pr);
+    if (gl.getProgramParameter(pr, gl.LINK_STATUS)) {
+      gl.useProgram(pr);
+      const buf = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, buf);
+      gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
+      const loc = gl.getAttribLocation(pr, 'p'); gl.enableVertexAttribArray(loc); gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0);
+      const U = nm => gl.getUniformLocation(pr, nm);
+      const uR = U('R'), uT = U('T'), uP = U('P'), uF = U('F'), uK = U('K');
+      const eImg = $('eleImg'), esc = $('escene');
+      let vis = true;
+      new IntersectionObserver(es => { vis = es[0].isIntersecting; }).observe(cv);
+      function size() {
+        const dpr = Math.min(devicePixelRatio || 1, innerWidth < 700 ? 1.5 : 1.5);
+        cv.width = Math.round(cv.clientWidth * dpr); cv.height = Math.round(cv.clientHeight * dpr);
+        gl.viewport(0, 0, cv.width, cv.height);
+      }
+      const roG = new ResizeObserver(size); roG.observe(cv); size();
+      gl.enable(gl.BLEND); gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
+      const t0 = performance.now();
+      function frame(now) {
+        if (vis) {
+          const cr = cv.getBoundingClientRect(), er = eImg.getBoundingClientRect(), sr = esc.querySelector('.par').getBoundingClientRect();
+          const k = cv.width / cr.width;
+          gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT);
+          gl.uniform2f(uR, cv.width, cv.height);
+          gl.uniform1f(uT, RM ? 1 : (now - t0) / 1000);
+          gl.uniform2f(uP, (er.left + er.width * .827 - cr.left) * k, (cr.bottom - (er.top + er.height * .965)) * k);
+          gl.uniform1f(uF, (cr.bottom - (sr.bottom + sr.width * .12)) * k);
+          gl.uniform1f(uK, er.width * k);
+          gl.drawArrays(gl.TRIANGLES, 0, 3);
+        }
+        if (!RM) requestAnimationFrame(frame);
+      }
+      requestAnimationFrame(frame);
+    }
+  }
+
+  /* ---------- simulación ---------- */
+  const pp = ['M170 262 H330', 'M490 350 H545', 'M560 332 V70 H975', 'M578 350 H618 V285 H960', 'M690 285 V318', 'M780 285 V380', 'M905 285 V385', 'M560 368 V528 H250 V262'];
+  $('pipes').innerHTML = ['p1', 'p2', 'p3'].map(c => pp.map(d => '<path class="' + c + '" d="' + d + '"/>').join('')).join('');
+  $('plants').innerHTML = [705, 780, 855, 930].map(x => {
+    const lf = (a, len, y0) => { const ex = x + Math.cos(a) * len, ey = y0 - Math.sin(a) * len, nx = -Math.sin(a) * len * .32, ny = -Math.cos(a) * len * .32, mx = (x + ex) / 2, my = (y0 + ey) / 2; return '<path class="leaf" d="M' + x + ' ' + y0 + ' Q' + (mx + nx).toFixed(1) + ' ' + (my + ny).toFixed(1) + ' ' + ex.toFixed(1) + ' ' + ey.toFixed(1) + ' Q' + (mx - nx).toFixed(1) + ' ' + (my - ny).toFixed(1) + ' ' + x + ' ' + y0 + 'Z"/>'; };
+    return '<path d="M' + (x - 18) + ' 164 H' + (x + 18) + ' L' + (x + 13) + ' 192 Q' + x + ' 196 ' + (x - 13) + ' 192Z" fill="url(#potG)"/><rect x="' + (x - 20) + '" y="160" width="40" height="7" rx="3" fill="#a8603a"/>' +
+      '<path d="M' + x + ' 162 Q' + (x + 3) + ' 140 ' + x + ' 118" stroke="#3a5a40" stroke-width="2.5" fill="none"/>' +
+      lf(2.5, 26, 150) + lf(.65, 24, 145) + lf(2.0, 22, 132) + lf(1.1, 22, 128) + lf(1.57, 18, 120);
+  }).join('');
+  const SC = {
+    acida: { color: '#e0893a', ph: 5.8, tds: 210, dur: 80, temp: 20.5, dest: 'garden', lvl: 1, short: 'RIEGO', title: 'Jardín · riego', why: 'El pH está por debajo de 6.5, así que no se manda a la casa. Sirve para regar plantas que prefieren suelo ácido, como helechos, azaleas y hortensias.' },
+    neutra: { color: '#8fb3c7', ph: 7.2, tds: 180, dur: 95, temp: 21.0, dest: 'house', lvl: 0, short: 'CASA', title: 'Casa · agua apta', why: 'Todos los valores están en rango. Se manda a la casa: regadera, lavabo y cocina.' },
+    alcalina: { color: '#9b8fd0', ph: 8.3, tds: 240, dur: 150, temp: 21.4, dest: 'house', lvl: 0, short: 'CASA', title: 'Casa · ligeramente alcalina', why: 'El pH es alto pero sigue dentro de la norma (6.5 a 8.5), así que se manda a la casa. Es agua dura, por eso la resina del filtro ayuda a bajarla.' },
+    contaminada: { color: '#a68a5b', ph: 6.9, tds: 1250, dur: 320, temp: 22.0, dest: 'rec', lvl: 2, short: 'RECIRC', title: 'Recirculación · no apta', why: 'El TDS pasa de 1000 mg/L. La válvula la regresa al filtro para limpiarla otra vez antes de usarla.' }
+  };
+  const scene = $('scene');
+  const angle = { garden: -90, house: 0, rec: 90 };
+  const ledCls = ['ok', 'warn', 'bad'], ledFill = ['#4fd69c', '#f2bf4a', '#ff6b5e'];
+  let timers = [], raf = 0;
+  const later = (fn, ms) => timers.push(setTimeout(fn, ms));
+  const on = (el, v) => el.classList.toggle('on', v);
+  const setLvl = v => { $('tankG').style.transform = 'translateY(' + ((1 - v) * 190).toFixed(0) + 'px)'; };
+  const simSteps = i => [...$('simSteps').children].forEach((el, k) => { el.className = k < i ? 'done' : k === i ? 'active' : ''; });
+  function count(s, ms) {
+    const t0 = performance.now(); cancelAnimationFrame(raf);
+    const f = now => {
+      const p = Math.min(1, (now - t0) / ms), e = 1 - Math.pow(1 - p, 3);
+      const ph = (s.ph * e).toFixed(1), tds = Math.round(s.tds * e), dur = Math.round(s.dur * e), tp = (s.temp * e).toFixed(1);
+      $('sPh').textContent = ph; $('sTds').textContent = tds; $('sDur').textContent = dur; $('sTemp').textContent = tp;
+      $('lcdA').textContent = 'pH ' + ph + '  TDS ' + tds;
+      $('lcdB').textContent = 'Dur ' + dur + (p === 1 ? '  >' + s.short : '');
+      if (p < 1) raf = requestAnimationFrame(f);
+    };
+    raf = requestAnimationFrame(f);
+  }
+  function run(k) {
+    const s = SC[k];
+    timers.forEach(clearTimeout); timers = []; cancelAnimationFrame(raf);
+    document.querySelectorAll('.scen button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.s === k)));
+    scene.querySelectorAll('.flow').forEach(f => on(f, false));
+    on($('garden'), false); on($('house'), false);
+    scene.classList.remove('measuring');
+    scene.style.setProperty('--w', s.color);
+    setLvl(.1);
+    $('stLed').setAttribute('fill', '#4f6480');
+    $('valveArrow').style.transform = 'rotate(0deg)';
+    ['sPh', 'sTds', 'sDur', 'sTemp'].forEach(id => $(id).textContent = '–');
+    $('lcdA').textContent = 'Llegando agua...'; $('lcdB').textContent = '';
+    $('dLed').className = ''; $('dText').textContent = 'Esperando lectura…';
+    $('dWhy').textContent = 'El agua está entrando al contenedor.';
+    simSteps(0);
+    later(() => { on($('fIn'), true); setLvl(.85); }, 60);
+    later(() => { on($('fIn'), false); scene.classList.add('measuring'); simSteps(1); $('dWhy').textContent = 'Los sensores están leyendo el agua.'; count(s, 1300); }, 1800);
+    later(() => {
+      scene.classList.remove('measuring'); simSteps(2);
+      $('valveArrow').style.transform = 'rotate(' + angle[s.dest] + 'deg)';
+      $('stLed').setAttribute('fill', ledFill[s.lvl]);
+      $('dLed').className = ledCls[s.lvl]; $('dText').textContent = s.title; $('dWhy').textContent = s.why;
+    }, 3300);
+    later(() => {
+      simSteps(3); on($('fOut'), true);
+      if (s.dest === 'garden') { on($('fGarden'), true); on($('garden'), true); setLvl(.4); }
+      if (s.dest === 'house') { on($('fHouse'), true); scene.querySelectorAll('.fH').forEach(f => on(f, true)); on($('house'), true); setLvl(.4); }
+      if (s.dest === 'rec') { on($('fRec'), true); on($('fIn'), true); setLvl(.6); }
+    }, 4000);
+  }
+  document.querySelectorAll('.scen button').forEach(b => b.addEventListener('click', () => run(b.dataset.s)));
+  let started = false;
+  const ioSim = new IntersectionObserver(es => { if (!started && es.some(e => e.isIntersecting)) { started = true; run('neutra'); ioSim.disconnect(); } }, { threshold: .3 });
+  ioSim.observe(scene);
+
+  /* ---------- Soy usuario ---------- */
+  // Lecturas en vivo desde ThingSpeak. Pongan aquí el Channel ID de su canal.
+  // Campos: 1 pH, 2 TDS, 3 dureza, 4 temperatura, 5 resultado (0 apta, 1 regular, 2 no apta).
+  // Si el canal es privado, pongan la Read API Key en LLAVE_LECTURA.
+  const THINGSPEAK_CANAL = "TU_CHANNEL_ID";
+  const LLAVE_LECTURA = "";
+  const EN_VIVO = /^\d+$/.test(THINGSPEAK_CANAL);
+  const N = 40;
+  let hist = { ph: [], tds: [], dur: [], temp: [] };
+  let filas = [];
+  const unit = { ph: '', tds: ' ppm', dur: ' mg/L', temp: ' °C' };
+  const fmt = { ph: v => v.toFixed(1), tds: v => String(Math.round(v)), dur: v => String(Math.round(v)), temp: v => v.toFixed(1) };
+  let key = 'ph', timer = null;
+  const hora = dt => dt.toLocaleTimeString('es-MX', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+  const d = { ph: 7.2, tds: 180, temp: 21.5 };
+  function demo() {
+    d.ph = clamp(d.ph + (Math.random() - .5) * .12, 6.8, 7.8);
+    d.tds = clamp(d.tds + (Math.random() - .5) * 10, 140, 240);
+    d.temp = clamp(d.temp + (Math.random() - .5) * .2, 19, 24);
+    return { ph: d.ph, tds: d.tds, dur: d.tds * .5, temp: d.temp, nivel: null, t: new Date() };
+  }
+  async function live() {
+    const url = 'https://api.thingspeak.com/channels/' + encodeURIComponent(THINGSPEAK_CANAL) + '/feeds.json?results=' + N + (LLAVE_LECTURA ? '&api_key=' + encodeURIComponent(LLAVE_LECTURA) : '');
+    const r = await fetch(url);
+    if (!r.ok) throw new Error('HTTP ' + r.status);
+    const j = await r.json();
+    const lect = (j.feeds || []).map(f => ({ ph: parseFloat(f.field1), tds: parseFloat(f.field2), dur: parseFloat(f.field3), temp: parseFloat(f.field4), nivel: f.field5 == null || f.field5 === '' ? null : parseInt(f.field5, 10), t: new Date(f.created_at) }))
+      .filter(x => [x.ph, x.tds, x.dur, x.temp].every(Number.isFinite));
+    if (!lect.length) throw new Error('Canal sin datos');
+    hist = { ph: lect.map(x => x.ph), tds: lect.map(x => x.tds), dur: lect.map(x => x.dur), temp: lect.map(x => x.temp) };
+    filas = lect.slice(-6).reverse();
+    return lect[lect.length - 1];
+  }
+  const rPh = v => v >= 6.5 && v <= 8.5 ? 0 : (v >= 6 && v <= 9 ? 1 : 2);
+  const rTds = v => v < 600 ? 0 : (v < 1000 ? 1 : 2);
+  const rDur = v => v > 180 ? 1 : 0;
+  const durLabel = v => v <= 60 ? 'Blanda' : v <= 120 ? 'Moderada' : v <= 180 ? 'Dura' : 'Muy dura';
+  function set(k, v, note) {
+    const el = $('r-' + k);
+    el.textContent = fmt[k](v);
+    if (unit[k]) { const sm = document.createElement('small'); sm.textContent = unit[k]; el.appendChild(sm); }
+    $('s-' + k).textContent = note;
+  }
+  function render(x) {
+    set('ph', x.ph, x.ph < 6.5 ? 'Ácida' : x.ph > 8.5 ? 'Básica' : 'En rango (6.5–8.5)');
+    set('tds', x.tds, x.tds < 600 ? 'Buena' : x.tds < 1000 ? 'Aceptable' : 'Muy alta');
+    set('dur', x.dur, durLabel(x.dur));
+    set('temp', x.temp, 'Corrige pH y TDS');
+    const lvl = x.nivel === 0 || x.nivel === 1 || x.nivel === 2 ? x.nivel : Math.max(rPh(x.ph), rTds(x.tds), rDur(x.dur));
+    $('light').className = 'vlight' + (lvl === 1 ? ' warn' : lvl === 2 ? ' bad' : '');
+    $('verdictText').textContent = ['Agua apta', 'Agua regular', 'Agua no apta'][lvl];
+    $('updated').textContent = 'Última lectura: ' + hora(x.t);
+    $('cmp').innerHTML = filas.map(f => '<tr><td>' + hora(f.t) + '</td><td>' + fmt.ph(f.ph) + '</td><td>' + fmt.tds(f.tds) + '</td><td>' + fmt.dur(f.dur) + '</td><td>' + fmt.temp(f.temp) + '</td></tr>').join('');
+    draw();
+  }
+  function draw() {
+    const a = hist[key], svg = $('chart');
+    const W = svg.clientWidth || 400, H = 180;
+    svg.setAttribute('viewBox', '0 0 ' + W + ' ' + H);
+    if (a.length < 2) { svg.innerHTML = ''; $('range').textContent = 'Todavía no hay suficientes lecturas'; return; }
+    const lo = Math.min(...a), hi = Math.max(...a), pad = (hi - lo) * .25 || 1, A = lo - pad, B = hi + pad;
+    const pts = a.map((v, i) => [(i / (a.length - 1) * W), (H - (v - A) / (B - A) * H)]);
+    const line = pts.map(p => p[0].toFixed(1) + ',' + p[1].toFixed(1)).join(' ');
+    const last = pts[pts.length - 1];
+    const grid = [.25, .5, .75].map(f => '<line x1="0" x2="' + W + '" y1="' + H * f + '" y2="' + H * f + '" stroke="rgba(234,241,248,.08)"/>').join('');
+    svg.innerHTML = '<defs><linearGradient id="cg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7fb6ee" stop-opacity=".3"/><stop offset="1" stop-color="#7fb6ee" stop-opacity="0"/></linearGradient></defs>' + grid +
+      '<polygon points="0,' + H + ' ' + line + ' ' + last[0].toFixed(1) + ',' + H + '" fill="url(#cg)"/>' +
+      '<polyline points="' + line + '" fill="none" stroke="#7fb6ee" stroke-width="2.2" stroke-linejoin="round"/>' +
+      '<circle cx="' + last[0].toFixed(1) + '" cy="' + last[1].toFixed(1) + '" r="5" fill="#7fb6ee"/>';
+    $('range').textContent = 'mín ' + fmt[key](lo) + unit[key] + ' · máx ' + fmt[key](hi) + unit[key] + ' · últimas ' + a.length + ' lecturas';
+  }
+  const roC = new ResizeObserver(draw); roC.observe($('chart'));
+  function pushDemo(x) {
+    for (const k in hist) { hist[k].push(x[k]); if (hist[k].length > N) hist[k].shift(); }
+    filas.unshift(x); filas = filas.slice(0, 6);
+  }
+  async function tick() {
+    let x;
+    if (EN_VIVO) {
+      try { x = await live(); $('mode').textContent = 'En vivo · ThingSpeak'; $('mode').classList.add('live'); }
+      catch (e) { x = demo(); pushDemo(x); $('mode').textContent = 'Sin conexión · demostración'; $('mode').classList.remove('live'); }
+    } else { x = demo(); pushDemo(x); }
+    render(x);
+  }
+  for (let i = 0; i < 20; i++) pushDemo(demo());
+  $('loginForm').addEventListener('submit', e => {
+    e.preventDefault();
+    const code = $('code').value.trim().toUpperCase();
+    $('panelTitle').textContent = 'Filtro ' + (code || 'NEP-001');
+    $('panel').hidden = false;
+    clearInterval(timer); tick(); timer = setInterval(tick, EN_VIVO ? 20000 : 2000);
+  });
+  document.querySelectorAll('.tabs button').forEach(b => b.addEventListener('click', () => {
+    key = b.dataset.k;
+    document.querySelectorAll('.tabs button').forEach(o => o.setAttribute('aria-pressed', String(o === b)));
+    draw();
+  }));
+}
+</script>
+</body>
+</html>
